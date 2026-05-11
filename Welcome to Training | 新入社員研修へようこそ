@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome to Training | 新入社員研修へようこそ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Shippori+Mincho:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --col-red:    oklch(70% 0.30 14);
+    --col-orange: oklch(78% 0.27 48);
+    --col-yellow: oklch(95% 0.20 100);
+    --col-green:  oklch(82% 0.30 145);
+    --col-cyan:   oklch(85% 0.26 198);
+    --col-blue:   oklch(68% 0.30 268);
+    --col-violet: oklch(76% 0.32 308);
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    background: linear-gradient(125deg,
+      oklch(22% 0.18 265) 0%,
+      oklch(16% 0.22 290) 55%,
+      oklch(12% 0.15 310) 100%
+    );
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* ── noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ── stars ── */
+  .stars {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    animation: twinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: var(--op, 0.6); transform: scale(1); }
+  }
+
+  /* ── scene ── */
+  .scene {
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 2200px;
+    cursor: move;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  /* ── glow blob ── */
+  .glow-blob {
+    position: absolute;
+    width: 800px; height: 800px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      oklch(55% 0.28 268 / 0.12) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+    animation: pulse-blob 5s ease-in-out infinite;
+  }
+  @keyframes pulse-blob {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.12); opacity: 1; }
+  }
+
+  /* ── rainbow rig ── */
+  #rainbow {
+    position: relative;
+    width: 520px; height: 520px;
+    animation: float 3.4s ease-in-out infinite;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.35s cubic-bezier(0.1, 0.8, 0.2, 1);
+    flex-shrink: 0;
+  }
+
+  .arc {
+    position: absolute;
+    left: 50%; top: 50%;
+    border-radius: 50%;
+    animation: spin 3.6s cubic-bezier(0.45, 0.05, 0.15, 1) var(--dl) infinite alternate;
+    cursor: grab;
+    box-shadow:
+      inset 0 14px 32px oklch(0% 0 0 / 0.45),
+      inset 0 3px 10px oklch(100% 0 0 / 0.25),
+      inset 0 -4px 14px oklch(0% 0 0 / 0.22);
+  }
+  .arc:hover {
+    filter: brightness(1.18);
+    box-shadow:
+      inset 0 14px 32px oklch(0% 0 0 / 0.45),
+      inset 0 3px 10px oklch(100% 0 0 / 0.55),
+      inset 0 -4px 14px oklch(0% 0 0 / 0.22);
+  }
+  .arc::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg,
+      oklch(100% 0 0 / 0.42) 0%,
+      transparent 45%,
+      oklch(0% 0 0 / 0.38) 100%
+    );
+    pointer-events: none;
+  }
+
+  .center-gem {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 30px; height: 30px;
+    translate: -50% -50% 125px;
+    border-radius: 50%;
+    background: oklch(97% 0.05 260);
+    box-shadow:
+      inset -4px -4px 8px oklch(0% 0 0 / 0.3),
+      inset 4px 4px 8px oklch(100% 0 0 / 0.9),
+      0 0 20px oklch(80% 0.2 268 / 0.5);
+    z-index: 100;
+    animation: gem-pulse 2s ease-in-out infinite;
+  }
+  @keyframes gem-pulse {
+    0%, 100% { box-shadow: inset -4px -4px 8px oklch(0% 0 0 / 0.3), inset 4px 4px 8px oklch(100% 0 0 / 0.9), 0 0 20px oklch(80% 0.2 268 / 0.5); }
+    50% { box-shadow: inset -4px -4px 8px oklch(0% 0 0 / 0.3), inset 4px 4px 8px oklch(100% 0 0 / 0.9), 0 0 40px oklch(80% 0.2 268 / 0.8); }
+  }
+
+  @keyframes spin {
+    from { rotate: -220deg; }
+    to   { rotate:  140deg; }
+  }
+  @keyframes float {
+    0%, 100% { filter: drop-shadow(0 18px 24px oklch(0% 0 0 / 0.2)); translate: 0 0; }
+    50%       { filter: drop-shadow(0 28px 36px oklch(0% 0 0 / 0.12)); translate: 0 -10px; }
+  }
+
+  /* ── text panel ── */
+  .panel {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 44%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 6vw 0 4vw;
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: oklch(75% 0.18 268 / 0.8);
+    margin-bottom: 20px;
+    animation: slide-in 700ms ease-out 200ms both;
+  }
+
+  .heading-en {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(38px, 4.5vw, 62px);
+    line-height: 1.05;
+    color: oklch(97% 0.04 260);
+    margin-bottom: 10px;
+    animation: slide-in 700ms ease-out 350ms both;
+    text-shadow: 0 4px 32px oklch(60% 0.25 268 / 0.3);
+  }
+
+  .heading-ja {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 700;
+    font-size: clamp(13px, 1.5vw, 18px);
+    color: oklch(82% 0.12 268);
+    letter-spacing: 3px;
+    margin-bottom: 36px;
+    animation: slide-in 700ms ease-out 450ms both;
+  }
+
+  .divider {
+    width: 48px;
+    height: 2px;
+    background: linear-gradient(90deg,
+      var(--col-violet) 0%,
+      var(--col-cyan) 50%,
+      transparent 100%
+    );
+    margin-bottom: 32px;
+    animation: expand 800ms ease-out 550ms both;
+    transform-origin: left;
+  }
+  @keyframes expand {
+    from { transform: scaleX(0); opacity: 0; }
+    to   { transform: scaleX(1); opacity: 1; }
+  }
+
+  .body-copy {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 300;
+    font-size: clamp(12px, 1.1vw, 14px);
+    line-height: 2.1;
+    color: oklch(88% 0.06 268 / 0.85);
+    margin-bottom: 48px;
+    animation: slide-in 700ms ease-out 650ms both;
+  }
+  .body-copy strong {
+    font-weight: 700;
+    color: oklch(96% 0.08 268);
+  }
+
+  .date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border: 1px solid oklch(65% 0.20 268 / 0.3);
+    border-radius: 4px;
+    background: oklch(100% 0 0 / 0.04);
+    backdrop-filter: blur(8px);
+    animation: slide-in 700ms ease-out 800ms both;
+    pointer-events: auto;
+  }
+  .date-badge .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--col-cyan);
+    box-shadow: 0 0 10px var(--col-cyan);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .date-badge .date-text {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 200;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: oklch(85% 0.10 268);
+  }
+  .date-badge .date-text span {
+    font-weight: 600;
+    color: oklch(95% 0.08 268);
+  }
+
+  /* ── rainbow bands in panel ── */
+  .rainbow-strip {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 28px;
+    animation: slide-in 700ms ease-out 600ms both;
+  }
+  .rainbow-strip .band {
+    height: 3px;
+    flex: 1;
+    border-radius: 2px;
+  }
+
+  /* ── bottom hint ── */
+  .hint {
+    position: absolute;
+    bottom: 7%;
+    left: 50%;
+    translate: -50% 0;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: oklch(98% 0.04 268 / 0.35);
+    pointer-events: none;
+    white-space: nowrap;
+    animation: fade-up 600ms ease-out 1200ms both;
+  }
+
+  /* ── left company tag ── */
+  .company-tag {
+    position: absolute;
+    left: 5vw;
+    top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: fade-up 600ms ease-out 300ms both;
+    pointer-events: none;
+  }
+  .company-tag .logo-mark {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .company-tag .logo-mark .sq {
+    width: 8px; height: 8px;
+    border-radius: 1px;
+  }
+  .company-tag .company-name {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: oklch(92% 0.06 268);
+  }
+  .company-tag .company-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: oklch(72% 0.08 268 / 0.7);
+  }
+
+  /* ── training count ── */
+  .stats-row {
+    display: flex;
+    gap: 28px;
+    margin-bottom: 40px;
+    animation: slide-in 700ms ease-out 750ms both;
+  }
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: oklch(97% 0.06 268);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 300;
+    font-size: 10px;
+    color: oklch(72% 0.08 268 / 0.75);
+    letter-spacing: 1px;
+  }
+  .stat-divider {
+    width: 1px;
+    background: oklch(65% 0.15 268 / 0.25);
+    align-self: stretch;
+    margin: 4px 0;
+  }
+
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  /* ── responsive ── */
+  @media (max-width: 900px) {
+    .panel { position: relative; width: 100%; right: auto; top: auto; bottom: auto; padding: 32px 8vw; text-align: center; }
+    .divider { margin: 0 auto 32px; }
+    .rainbow-strip { justify-content: center; }
+    .stats-row { justify-content: center; }
+    .scene { flex-direction: column; gap: 0; padding-top: 48px; }
+    #rainbow { width: 280px; height: 280px; }
+    .hint { bottom: 3%; }
+    .company-tag { top: 16px; left: 50%; translate: -50% 0; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- stars -->
+<div class="stars" id="stars"></div>
+
+<div class="scene" id="scene">
+  <div class="glow-blob"></div>
+
+  <!-- company tag top-left -->
+  <div class="company-tag">
+    <div class="logo-mark">
+      <div class="sq" style="background: var(--col-violet);"></div>
+      <div class="sq" style="background: var(--col-cyan);"></div>
+      <div class="sq" style="background: var(--col-green);"></div>
+    </div>
+    <div class="company-name">Your Company</div>
+    <div class="company-sub">株式会社○○○○</div>
+  </div>
+
+  <!-- rainbow -->
+  <div id="rainbow">
+    <div class="center-gem"></div>
+  </div>
+
+  <!-- text panel -->
+  <div class="panel">
+    <div class="eyebrow">New Employee Training Program 2025</div>
+    <div class="heading-en">Welcome,<br>Future<br>Builders.</div>
+    <div class="heading-ja">新入社員研修へようこそ</div>
+
+    <div class="rainbow-strip">
+      <div class="band" style="background: var(--col-red);"></div>
+      <div class="band" style="background: var(--col-orange);"></div>
+      <div class="band" style="background: var(--col-yellow);"></div>
+      <div class="band" style="background: var(--col-green);"></div>
+      <div class="band" style="background: var(--col-cyan);"></div>
+      <div class="band" style="background: var(--col-blue);"></div>
+      <div class="band" style="background: var(--col-violet);"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="body-copy">
+      皆さんを<strong>心身ともに豊かで幸せな</strong><br>
+      エンジニアとして働ける未来に導くよう、<br>
+      全力でサポートします。<br><br>
+      未経験でも大丈夫。<br>
+      一緒に<strong>着実に成長</strong>していきましょう。
+    </p>
+
+    <div class="mentor-card" style="
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border: 1px solid oklch(65% 0.20 268 / 0.25);
+      border-radius: 8px;
+      background: oklch(100% 0 0 / 0.05);
+      backdrop-filter: blur(10px);
+      margin-bottom: 28px;
+      animation: slide-in 700ms ease-out 680ms both;
+    ">
+      <div style="
+        width: 48px; height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--col-violet), var(--col-cyan));
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'DM Serif Display', serif;
+        font-size: 18px;
+        color: white;
+        flex-shrink: 0;
+        box-shadow: 0 0 20px oklch(76% 0.32 308 / 0.4);
+      ">Y</div>
+      <div>
+        <div style="
+          font-family: 'Outfit', sans-serif;
+          font-weight: 600;
+          font-size: 14px;
+          letter-spacing: 1px;
+          color: oklch(96% 0.06 268);
+          margin-bottom: 3px;
+        ">Yuiko Ishiguro</div>
+        <div style="
+          font-family: 'Noto Serif JP', serif;
+          font-weight: 300;
+          font-size: 11px;
+          color: oklch(75% 0.10 268 / 0.85);
+          letter-spacing: 1px;
+        ">担当メンター · Training Mentor</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">12<span style="font-size:14px; color: oklch(72% 0.10 268);">週</span></div>
+        <div class="stat-label">研修期間</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num">2<span style="font-size:14px; color: oklch(72% 0.10 268);">名</span></div>
+        <div class="stat-label">専任メンター</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num">100<span style="font-size:14px; color: oklch(72% 0.10 268);">%</span></div>
+        <div class="stat-label">未経験歓迎</div>
+      </div>
+    </div>
+
+    <div class="date-badge">
+      <div class="dot"></div>
+      <div class="date-text">研修開始日　<span>2025年4月1日</span></div>
+    </div>
+  </div>
+
+  <div class="hint">Move to tilt · Drag to spin</div>
+</div>
+
+<script>
+  // ── stars ──
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      width: ${size}px; height: ${size}px;
+      --dur: ${3 + Math.random() * 5}s;
+      --delay: ${Math.random() * 6}s;
+      --op: ${0.3 + Math.random() * 0.5};
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ── arcs ──
+  const rainbow = document.getElementById('rainbow');
+  const centerEl = rainbow.querySelector('.center-gem');
+  const arcData = [
+    { c: 'oklch(70% 0.30 14)',  sz: 520, dl: 1.7 },
+    { c: 'oklch(78% 0.27 48)',  sz: 447, dl: 1.6 },
+    { c: 'oklch(95% 0.20 100)', sz: 374, dl: 1.5 },
+    { c: 'oklch(82% 0.30 145)', sz: 301, dl: 1.4 },
+    { c: 'oklch(85% 0.26 198)', sz: 228, dl: 1.3 },
+    { c: 'oklch(68% 0.30 268)', sz: 155, dl: 1.2 },
+    { c: 'oklch(76% 0.32 308)', sz:  78, dl: 1.1 }
+  ];
+
+  const frag = document.createDocumentFragment();
+  arcData.forEach(({ c, sz, dl }, i) => {
+    const el = document.createElement('div');
+    el.className = 'arc';
+    const tz = (arcData.length - i) * 15;
+    el.style.cssText = `
+      background: ${c};
+      width: ${sz}px; height: ${sz}px;
+      translate: -50% -50% ${tz}px;
+      clip-path: inset(0 0 50% 0);
+      --dl: -${dl * 1.6}s;
+      z-index: ${i};
+    `;
+    el.addEventListener('mouseenter', () => {
+      el.style.animationPlayState = 'paused';
+      clearTimeout(el._resume);
+    });
+    el.addEventListener('mouseleave', () => {
+      if (draggedArc === el) return;
+      el._resume = setTimeout(() => { el.style.animationPlayState = 'running'; }, 200);
+    });
+    frag.appendChild(el);
+  });
+  rainbow.insertBefore(frag, centerEl);
+
+  // ── drag & tilt ──
+  let draggedArc = null, startAngle = 0, baseOffset = 0;
+
+  const getAngle = (cx, cy) => {
+    const r = rainbow.getBoundingClientRect();
+    return Math.atan2(cy - (r.top + r.height / 2), cx - (r.left + r.width / 2)) * (180 / Math.PI);
+  };
+
+  document.addEventListener('mousedown', e => {
+    const arc = e.target.closest('.arc');
+    if (!arc) return;
+    draggedArc = arc;
+    arc.style.cursor = 'grabbing';
+    clearTimeout(arc._resume);
+    arc.style.animationPlayState = 'paused';
+    baseOffset = parseFloat(arc.dataset.offset || 0);
+    startAngle = getAngle(e.clientX, e.clientY);
+  });
+
+  document.addEventListener('mousemove', e => {
+    const x = (e.clientX / innerWidth  - 0.5) * 2;
+    const y = (e.clientY / innerHeight - 0.5) * 2;
+    rainbow.style.setProperty('--rx', `${-y * 32}deg`);
+    rainbow.style.setProperty('--ry', `${ x * 32}deg`);
+    if (draggedArc) {
+      const delta = getAngle(e.clientX, e.clientY) - startAngle;
+      const off = baseOffset + delta;
+      draggedArc.style.transform = `rotate(${off}deg)`;
+      draggedArc.dataset.current = off;
+    }
+  });
+
+  const stopDrag = () => {
+    if (!draggedArc) return;
+    const arc = draggedArc;
+    arc.style.cursor = 'grab';
+    if (arc.dataset.current !== undefined) arc.dataset.offset = arc.dataset.current;
+    draggedArc = null;
+    if (!arc.matches(':hover')) arc._resume = setTimeout(() => { arc.style.animationPlayState = 'running'; }, 200);
+  };
+
+  document.addEventListener('mouseup', stopDrag);
+  document.addEventListener('mouseleave', () => {
+    rainbow.style.setProperty('--rx', '0deg');
+    rainbow.style.setProperty('--ry', '0deg');
+    stopDrag();
+  });
+</script>
+</body>
+</html>
